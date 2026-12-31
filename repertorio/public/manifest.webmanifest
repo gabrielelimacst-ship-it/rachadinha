@@ -1,0 +1,3 @@
+{ "name": "Repertório", "short_name": "Repertório", "lang": "pt-BR", "start_url": "./", "display": "standalone",
+  "background_color": "#16302b", "theme_color": "#16302b",
+  "icons": [{ "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }] }
