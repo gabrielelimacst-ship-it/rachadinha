@@ -24,6 +24,9 @@ const year = (d?: string) => (d && /^\d{4}/.test(d) ? Number(d.slice(0, 4)) : un
 const fullDate = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined);
 const positive = (n: unknown) => (typeof n === "number" && n > 0 ? Math.round(n) : undefined);
 const uniq = (a: (string | undefined)[]) => [...new Set(a.filter(Boolean) as string[])];
+/** "Júnior" e "Junior" são a mesma pessoa */
+const uniqNames = (a: (string | undefined)[]) =>
+  [...new Map((a.filter(Boolean) as string[]).map((n) => [n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), n])).values()];
 const plain = (s?: string) =>
   s?.replace(/<br\s*\/?>|<\/p>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim() || undefined;
@@ -175,7 +178,7 @@ async function searchOpenLibrary(query: string) {
     const e = w.editions?.docs?.[0];
     if (!e?.title) return [];
     return [{
-      provider: "open_library", id: e.key.replace("/books/", ""), kind: "livro", title: fullTitle(e), authors: w.author_name ?? [],
+      provider: "open_library", id: e.key.replace("/books/", ""), kind: "livro", title: fullTitle(e), authors: uniqNames(w.author_name ?? []),
       year: Number(String(e.publish_date?.[0] ?? "").match(/\d{4}/)?.[0]) || w.first_publish_year,
       cover_url: olCover(e.cover_i ?? w.cover_i), publisher: e.publisher?.[0], language: LANG[e.language?.[0]] ?? e.language?.[0],
       isbn13: e.isbn?.map(isbn13).find(Boolean),
@@ -185,14 +188,16 @@ async function searchOpenLibrary(query: string) {
 async function detailOpenLibrary(id: string) {
   const e = await getJson(`${OL}/books/${id}.json`, "Open Library");
   const w = e.works?.[0] ? await getJson(`${OL}${e.works[0].key}.json`, "Open Library").catch(() => ({})) : {};
-  const keys = uniq((e.authors ?? w.authors?.map((a: Json) => a.author) ?? []).map((a: Json) => a?.key)).slice(0, 4);
+  // a autoria da obra é mais confiável que a da edição, que às vezes vem trocada
+  const listed = w.authors?.length ? w.authors.map((a: Json) => a.author) : e.authors ?? [];
+  const keys = uniq(listed.map((a: Json) => a?.key)).slice(0, 4);
   const authors = await Promise.all(keys.map((k) => getJson(`${OL}${k}.json`, "Open Library").then((a) => a.name, () => undefined)));
   const isbn = isbn13(e.isbn_13?.[0] ?? e.isbn_10?.[0]);
   const lang = e.languages?.[0]?.key.replace("/languages/", "");
   return {
     work: {
-      kind: "livro", source: "open_library", title: fullTitle(e), original_title: w.title, authors: uniq(authors), publisher: e.publishers?.[0],
-      year: Number(e.publish_date?.match(/\d{4}/)?.[0]) || undefined, synopsis: text(e.description) ?? text(w.description),
+      kind: "livro", source: "open_library", title: fullTitle(e), original_title: w.title, authors: uniqNames(authors), publisher: e.publishers?.[0],
+      year: Number((e.publish_date ?? w.first_publish_date)?.match(/\d{4}/)?.[0]) || undefined, synopsis: text(e.description) ?? text(w.description),
       cover_url: olCover(e.covers?.[0] ?? w.covers?.[0]), genres: categories((w.subjects ?? []).filter((s: string) => CATEGORY[s])),
       language: LANG[lang] ?? lang, pages: positive(e.number_of_pages), isbn13: isbn,
     },

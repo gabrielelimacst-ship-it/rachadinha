@@ -47,3 +47,11 @@ it("importa livro limpo e guarda todos os identificadores", async () => {
 it("não aceita identificador que mude o endereço consultado", async () => {
   expect((await post({ action: "detail", provider: "tmdb_movie", id: "1/../../account" }, {})).status).toBe(400);
 });
+it("na Open Library, a autoria da obra vale mais que a da edição", async () => {
+  const r = await post({ action: "detail", provider: "open_library", id: "OL2M" }, {
+    "/books/OL2M": { title: "Torto arado", works: [{ key: "/works/OL1W" }], authors: [{ key: "/authors/OL9A" }] },
+    "/works/OL1W": { title: "Torto arado", authors: [{ author: { key: "/authors/OL1A" } }, { author: { key: "/authors/OL2A" } }] },
+    "/authors/OL9A": { name: "Pessoa errada" }, "/authors/OL1A": { name: "Itamar Vieira Junior" }, "/authors/OL2A": { name: "Itamar Vieira Júnior" },
+  });
+  expect(r.body.work.authors).toEqual(["Itamar Vieira Júnior"]);
+});
