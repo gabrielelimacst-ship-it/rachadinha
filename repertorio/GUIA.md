@@ -13,14 +13,16 @@ São cinco passos, e dá para parar entre um e outro: nada se perde.
 ## 2. Montar o banco
 
 1. Menu **SQL Editor** → **New query**.
-2. Cole **todo** o conteúdo de `supabase/migrations/20270101000000_base.sql` e clique em **Run**.
-3. Deve aparecer "Success". Rode uma vez só: na segunda, ele avisa que as tabelas já existem.
+2. Abra [este arquivo no GitHub](https://github.com/gabrielelimacst-ship-it/rachadinha/blob/claude/nifty-fermi-iy47it/repertorio/supabase/migrations/20270101000000_base.sql) e clique no ícone de copiar (dois quadradinhos, no alto à direita do código).
+3. Volte ao Supabase, cole e clique em **Run**. O que você colou deve ter centenas de linhas e começar com `-- Repertório · base do banco`.
+   Se aparecer só o nome do arquivo, foi copiado o endereço e não o conteúdo.
+4. Deve aparecer "Success". Rode uma vez só: na segunda, ele avisa que as tabelas já existem.
 
 ## 3. Publicar a função `catalogo`
 
 1. Menu **Edge Functions** → **Deploy a new function** → **Via Editor**.
 2. Nome: `catalogo`, exatamente assim.
-3. Apague o exemplo, cole todo o conteúdo de `supabase/functions/catalogo/index.ts` e publique.
+3. Apague o exemplo, abra [este outro arquivo](https://github.com/gabrielelimacst-ship-it/rachadinha/blob/claude/nifty-fermi-iy47it/repertorio/supabase/functions/catalogo/index.ts), copie do mesmo jeito, cole e publique.
 4. Nos detalhes da função, **desligue** a opção **Verify JWT**. A própria função confere o login, de um jeito que funciona com as chaves antigas e as novas do Supabase.
 
 ### As chaves
